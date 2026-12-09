@@ -1,0 +1,22 @@
+name: AKIBA Auto Update
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website
+        uses: actions/checkout@v4
+
+      - name: Check website
+        run: |
+          test -s index.html
+          echo "AKIBA website check OK"
+          TZ=Asia/Tokyo date
