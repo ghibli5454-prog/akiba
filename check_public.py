@@ -33,6 +33,11 @@ def verify():
     page = get("")
     if "ヲタクのアキバ！".encode() not in page or b'id="original-articles"' not in page:
         raise RuntimeError("Expected site markers missing")
+    if b'property="og:title"' not in page or b'property="og:image"' not in page:
+        raise RuntimeError("Homepage social preview metadata missing")
+    if not get("assets/v091-hero.jpg").startswith(b"\xff\xd8"):
+        raise RuntimeError("Social preview image missing or invalid")
+    print("SOCIAL_PREVIEW_OK homepage metadata and image", flush=True)
     missing = expected - Page(page).links
     if missing:
         raise RuntimeError(f"Article links missing from public index: {sorted(missing)}")
