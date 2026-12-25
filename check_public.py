@@ -54,10 +54,25 @@ def verify():
     if en_url not in Page(page).links:
         raise RuntimeError("English guide link missing from public homepage")
     print(f"ENGLISH_OK {en_url} sha256={hashlib.sha256(en_body).hexdigest()}", flush=True)
+    manga_paths = sorted(p.as_posix() for p in Path("manga").rglob("*.html"))
+    manga_urls = {BASE + p for p in manga_paths}
+    manga_home = BASE + "manga/index.html"
+    if manga_paths and manga_home not in Page(page).links:
+        raise RuntimeError("Manga index link missing from public homepage")
+    for path in manga_paths:
+        body = get(path)
+        if body != Path(path).read_bytes():
+            raise RuntimeError(f"Public manga page differs from checked-out page: {path}")
+        print(f"MANGA_OK {BASE+path}", flush=True)
+    assets = sorted(p for p in Path("manga").rglob("*") if p.is_file() and p.suffix in {".webp", ".css"})
+    for path in assets:
+        if get(path.as_posix()) != path.read_bytes():
+            raise RuntimeError(f"Public manga asset differs from checked-out asset: {path}")
+    print(f"MANGA_ASSETS_OK count={len(assets)}", flush=True)
     root = ET.fromstring(get("sitemap.xml"))
     locations = {el.text for el in root.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
-    if not expected | {BASE, en_url} <= locations:
-        raise RuntimeError(f"Sitemap is missing {sorted((expected | {BASE, en_url}) - locations)}")
+    if not expected | {BASE, en_url} | manga_urls <= locations:
+        raise RuntimeError(f"Sitemap is missing {sorted((expected | {BASE, en_url} | manga_urls) - locations)}")
     print(f"PUBLIC_CHECK_OK {datetime.now(timezone.utc).isoformat()} {BASE} articles={len(article_paths)} sitemap=ok", flush=True)
 
 for i in range(5):
