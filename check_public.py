@@ -46,10 +46,18 @@ def verify():
         if body != Path(path).read_bytes():
             raise RuntimeError(f"Public article differs from checked-out article: {path}")
         print(f"ARTICLE_OK {BASE+path} sha256={hashlib.sha256(body).hexdigest()}", flush=True)
+    en_path = "en/index.html"
+    en_url = BASE + en_path
+    en_body = get(en_path)
+    if en_body != Path(en_path).read_bytes() or b'<html lang="en">' not in en_body:
+        raise RuntimeError("Public English guide differs from checked-out guide")
+    if en_url not in Page(page).links:
+        raise RuntimeError("English guide link missing from public homepage")
+    print(f"ENGLISH_OK {en_url} sha256={hashlib.sha256(en_body).hexdigest()}", flush=True)
     root = ET.fromstring(get("sitemap.xml"))
     locations = {el.text for el in root.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
-    if not expected | {BASE} <= locations:
-        raise RuntimeError(f"Sitemap is missing {sorted((expected | {BASE}) - locations)}")
+    if not expected | {BASE, en_url} <= locations:
+        raise RuntimeError(f"Sitemap is missing {sorted((expected | {BASE, en_url}) - locations)}")
     print(f"PUBLIC_CHECK_OK {datetime.now(timezone.utc).isoformat()} {BASE} articles={len(article_paths)} sitemap=ok", flush=True)
 
 for i in range(5):
