@@ -64,7 +64,7 @@ def verify():
         if body != Path(path).read_bytes():
             raise RuntimeError(f"Public manga page differs from checked-out page: {path}")
         print(f"MANGA_OK {BASE+path}", flush=True)
-    assets = sorted(p for p in Path("manga").rglob("*") if p.is_file() and p.suffix in {".webp", ".css"})
+    assets = sorted(p for p in Path("manga").rglob("*") if p.is_file() and p.suffix in {".webp", ".css", ".js"})
     for path in assets:
         if get(path.as_posix()) != path.read_bytes():
             raise RuntimeError(f"Public manga asset differs from checked-out asset: {path}")
