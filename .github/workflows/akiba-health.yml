@@ -10,7 +10,6 @@ on:
       - 'articles/**'
       - 'manga/**'
       - 'en/**'
-      - 'index.html'
       - 'sitemap.xml'
       - 'check_public.py'
       - '.github/workflows/akiba-health.yml'
