@@ -69,6 +69,13 @@ def verify():
         if get(path.as_posix()) != path.read_bytes():
             raise RuntimeError(f"Public manga asset differs from checked-out asset: {path}")
     print(f"MANGA_ASSETS_OK count={len(assets)}", flush=True)
+    analytics_tag = b'<script src="/akiba/assets/analytics.js" defer></script>'
+    for path in ["", en_path, *article_paths, *manga_paths]:
+        if analytics_tag not in get(path):
+            raise RuntimeError(f"Analytics script missing from public page: {path or 'index.html'}")
+    if get("assets/analytics.js") != Path("assets/analytics.js").read_bytes():
+        raise RuntimeError("Public analytics script differs from checked-out script")
+    print(f"ANALYTICS_TAG_OK pages={2 + len(article_paths) + len(manga_paths)} (delivery only; no analytics test events)", flush=True)
     root = ET.fromstring(get("sitemap.xml"))
     locations = {el.text for el in root.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
     if not expected | {BASE, en_url} | manga_urls <= locations:
